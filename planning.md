@@ -90,7 +90,7 @@ If a student uses ChatGPT as a rough draft and then rewrites most of it — chan
 |   Web Frontend   |  (form + label display)
 +------------------+
    |
-   | POST /analyze
+   | POST /submit
    v
 +------------------+
 |   Flask Backend  |
