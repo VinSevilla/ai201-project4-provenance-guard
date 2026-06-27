@@ -6,11 +6,13 @@ I'll send the submitted text to a Groq-hosted model and ask it to assess whether
 Signal 2 — Stylometric heuristics (pure Python):
 I'll compute a small set of measurable statistical features directly from the text:
 
-- Sentence length variance: AI text tends to have very uniform sentence lengths; human writing varies more
-- Type-token ratio (TTR): the ratio of unique words to total words — AI text reuses common vocabulary at a higher rate
-- Punctuation density: humans use punctuation more irregularly; AI tends toward clean, consistent punctuation usage
+- Sentence length variance: AI text tends to have very uniform sentence lengths; human writing varies more (measured as coefficient of variation, inverted)
+- Informal marker density: casual human writing uses contractions, first-person pronouns (I, me, my), and informal words (ok, lol, honestly, gonna, etc.) that AI-generated text avoids entirely — high density = human-like
+- Complex vocabulary ratio: AI text favors polysyllabic academic words; proportion of words ≥7 characters, calibrated to 0–1
 
-Each heuristic produces a value I normalize to 0–1, then average them into a single stylometric score. A high score (near 1) means the text looks statistically AI-like.
+Note: TTR (type-token ratio) and punctuation consistency were originally specified but replaced during calibration — both produced near-zero values for all short texts under ~60 words, making them useless as signals at typical submission lengths.
+
+Each heuristic produces a value normalized to 0–1, then averaged into a single stylometric score. A high score (near 1) means the text looks statistically AI-like.
 
 Combining the two signals:
 I'll take a weighted average: final_score = 0.6 _ groq_score + 0.4 _ stylometric_score. I weight Groq higher because the LLM-based signal captures meaning and context, while heuristics are just surface statistics. The result is a single confidence score from 0–1.
