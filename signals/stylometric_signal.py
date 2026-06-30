@@ -16,15 +16,18 @@ def _split_sentences(text: str) -> list:
 def get_stylometric_score(text: str) -> float:
     """Return a 0–1 score of how AI-like the text's statistical properties are (1.0 = AI, 0.0 = human)."""
     sentences = _split_sentences(text)
-    if len(sentences) < 2:
+    if len(sentences) < 1:
         return 0.5
 
     # H1: sentence length variance — AI text is uniformly structured (low CV → high AI score)
-    lengths = [len(s.split()) for s in sentences]
-    mean_len = sum(lengths) / len(lengths)
-    std_len = math.sqrt(sum((l - mean_len) ** 2 for l in lengths) / len(lengths))
-    cv_len = std_len / (mean_len + 1e-9)
-    h1 = max(0.0, min(1.0, 1.0 - cv_len / 1.5))
+    if len(sentences) >= 2:
+        lengths = [len(s.split()) for s in sentences]
+        mean_len = sum(lengths) / len(lengths)
+        std_len = math.sqrt(sum((l - mean_len) ** 2 for l in lengths) / len(lengths))
+        cv_len = std_len / (mean_len + 1e-9)
+        h1 = max(0.0, min(1.0, 1.0 - cv_len / 1.5))
+    else:
+        h1 = 0.5
 
     # H2: informal marker density — casual human writing uses contractions, first-person
     # pronouns, and informal vocabulary that AI-generated text avoids entirely.
